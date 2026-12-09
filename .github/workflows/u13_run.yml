@@ -1,0 +1,80 @@
+name: u13 run
+on:
+  workflow_dispatch:
+env:
+  LIST: 2x6_holdouts_389503.txt.gz
+  START: "0"
+  END: "20000"
+  SHARDS: "20"
+  SECS: "1"
+  AUDIT: "50"
+  WORKERS: "0"
+  TAG: run${{ github.run_number }}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: python3 u13_plan.py "$LIST" "$START" "$END" "$SHARDS"
+  sweep:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build engines
+        run: |
+          gcc -O2 -march=native -I. -o u13 u13.c -lm
+          gcc -O2 -Wno-unused-result -o tmx tmx.c -lm
+      - name: Known-answer gate
+        run: |
+          set -e
+          r=$(./u13 1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA 60 | sed -E 's/.*status=([0-9]+) steps=([0-9]+).*/\1 \2/')
+          [ "$r" = "1 47176870" ] || { echo "BB(5) check failed: $r"; exit 1; }
+          r=$(./u13 1RB3RA4LA1LB1RB---_2LA2LB4RB5LB0RA2LB 120 | sed -E 's/.*status=([0-9]+) steps=([0-9]+).*/\1 \2/')
+          [ "$r" = "1 10708158348" ] || { echo "2x6 halter check failed: $r"; exit 1; }
+          echo "known answers OK"
+      - name: Runner info
+        run: |
+          mkdir -p out
+          { echo -n "$RUNNER_OS $(uname -m) cpus=$(nproc) "; lscpu | grep -m1 'Model name' | sed 's/  */ /g'; free -m | awk 'NR==2{print "mem_mb="$2}'; } | tr '\n' ' ' > out/runner_${{ matrix.shard }}.txt
+      - name: Sweep this slice
+        run: python3 u13_sweep.py "$LIST" ${{ matrix.start }} ${{ matrix.end }} "$SECS" out/u13_${{ matrix.shard }}.jsonl --workers "$WORKERS" --audit-every "$AUDIT" --deadline-min 335
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: u13-shard-${{ matrix.shard }}
+          path: out/
+  merge:
+    needs: sweep
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: commit-results
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: u13-shard-*
+          merge-multiple: true
+          path: shards
+      - name: Merge, summarise, commit
+        run: |
+          python3 u13_merge.py shards "results/u13_$TAG" "$LIST" "$START" "$END"
+          cat "results/u13_$TAG/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add "results/u13_$TAG"
+          git commit -m "u13 sweep $TAG [skip ci]" || exit 0
+          git pull --rebase && git push

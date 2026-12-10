@@ -1,0 +1,30 @@
+{
+ "records": 20000,
+ "range": [
+  0,
+  20000
+ ],
+ "list": "2x6_holdouts_389503.txt.gz",
+ "list_sha256": "74c369f689ffd524e11a3dccb36335d3269d46bd2c76ac87ee7529f97bc70a15",
+ "commit": "a31b5797fc41cc800fc601b82c3ec55e083464cd",
+ "run_id": "48435008309",
+ "u13_sources_sha256": {
+  "u13.c": "f40d1fd86d99cc4e",
+  "blk.h": "8f1adf7560ea68e8",
+  "common.h": "ef8c28de98072e36",
+  "analyse.h": "c843b2a45a1b4364"
+ },
+ "tmx_c_sha256": "a13926c4d4435d28",
+ "runners": [
+  "Linux x86_64 cpus=4 Model name: AMD EPYC 7763 64-Core Processor mem_mb=15983",
+  "Linux x86_64 cpus=4 Model name: AMD EPYC 9V45 96-Core Processor mem_mb=15983",
+  "Linux x86_64 cpus=4 Model name: AMD EPYC 9V74 80-Core Processor mem_mb=15983",
+  "Linux x86_64 cpus=4 Model name: INTEL(R) XEON(R) PLATINUM 8573C mem_mb=15982",
+  "Linux x86_64 cpus=4 Model name: Intel(R) Xeon(R) 6975P-C mem_mb=15700",
+  "Linux x86_64 cpus=4 Model name: Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz mem_mb=15982"
+ ],
+ "seconds_per_machine": [
+  1.0
+ ],
+ "shards": 20
+}

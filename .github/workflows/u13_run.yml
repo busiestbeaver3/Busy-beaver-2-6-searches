@@ -4,8 +4,8 @@ on:
 env:
   LIST: 2x6_holdouts_389503.txt.gz
   START: "0"
-  END: "20000"
-  SHARDS: "20"
+  END: "0"
+  SHARDS: "256"
   SECS: "1"
   AUDIT: "50"
   WORKERS: "0"

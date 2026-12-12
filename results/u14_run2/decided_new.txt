@@ -1,0 +1,4 @@
+# code	kind	steps	index_in_LIST	basis
+1RB3RA1LA4LA2RA---_2LA3LB5LB0LA4RB2RB	halt	27593717845	428	u14 hl10 halt; second engine matches
+1RB3LA---0RA4LA1LA_2LA3LB3LA4RB5LB3RA	halt	2859856207	588	u14 hl10 halt; second engine matches
+1RB2RA3LA4RA1LA4RB_2LA5LA---3RB3LA0LB	halt	5453840048	2310	u14 hl10 halt; second engine matches

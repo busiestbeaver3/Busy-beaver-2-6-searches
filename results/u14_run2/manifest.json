@@ -1,0 +1,13 @@
+{
+ "list": "2x6_holdouts_383735.txt.gz",
+ "a": 0,
+ "b": 4000,
+ "runner": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+ "cpus": 4,
+ "src": {
+  "tmx.c": "4da46bea2f",
+  "tcd.c": "7384a17613",
+  "u14_sweep.py": "98479d7ee4",
+  "tcverify.py": "46cd7129a5"
+ }
+}

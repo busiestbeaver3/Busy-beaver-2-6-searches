@@ -5,8 +5,8 @@ on:
 env:
   LIST: 2x6_holdouts_383735.txt.gz     # list file in the repo root (.gz allowed)
   START: "0"
-  END: "4000"                            # exclusive; "0" = end of list
-  SHARDS: "20"                        # parallel jobs, 1 to 256
+  END: "0"                            # exclusive; "0" = end of list
+  SHARDS: "256"                        # parallel jobs, 1 to 256
   SECS: "3"                            # engine seconds per machine (split over ENGINES)
   ENGINES: "macsel,hl10"               # tmx engines tried in order, SECS split equally (deep runs: macsel,hlbig)
   VSECS: "30"                          # seconds each verifier engine may take (deep runs: 300)

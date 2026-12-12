@@ -1,0 +1,85 @@
+name: u14 run
+# Edit ONLY the env block below, commit, then Actions > u14 run > Run workflow.
+on:
+  workflow_dispatch:
+env:
+  LIST: 2x6_holdouts_383735.txt.gz     # list file in the repo root (.gz allowed)
+  START: "0"
+  END: "0"                             # exclusive; "0" = end of list
+  SHARDS: "256"                        # parallel jobs, 1 to 256
+  SECS: "3"                            # engine seconds per machine (split over ENGINES)
+  ENGINES: "macsel,hl10"               # tmx engines tried in order, SECS split equally (deep runs: macsel,hlbig)
+  VSECS: "30"                          # seconds each verifier engine may take (deep runs: 300)
+  TCSTEPS: "20000000"                  # step cap of the cycler / translated-cycler decider
+  DEEPN: "1000"                        # size of deep_list.txt written by the merge step
+  TAG: run${{ github.run_number }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import gzip,json,os
+          lst=os.environ["LIST"]; op=gzip.open if lst.endswith(".gz") else open
+          n=sum(1 for l in op(lst,"rt") if l.strip())
+          a=int(os.environ["START"]); b=int(os.environ["END"]) or n; b=min(b,n)
+          k=max(1,min(int(os.environ["SHARDS"]),256,b-a)); sz=-(-(b-a)//k)
+          sl=[{"a":x,"b":min(x+sz,b)} for x in range(a,b,sz)]
+          print("matrix="+json.dumps({"include":sl}))
+          PY
+  sweep:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: |
+          gcc -O2 -Wno-unused-result -o tmx tmx.c -lm
+          gcc -O2 -Wno-unused-result -o tcd tcd.c
+      - name: known-answer gate
+        run: |
+          set -e
+          ./tmx plain 1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA 20 | grep -q "status=1 steps=47176870"
+          ./tcd =1RA---_1RA--- 0 0 1000 | grep -q "TCR"
+          python3 tcverify.py tcverify_selftest.txt
+      - name: sweep slice
+        run: |
+          mkdir -p out
+          python3 u14_sweep.py "$LIST" ${{ matrix.a }} ${{ matrix.b }} "$SECS" out/shard_${{ matrix.a }}.jsonl --workers 0 --engines "$ENGINES" --tcsteps "$TCSTEPS" --vsecs "$VSECS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.a }}
+          path: out/*.jsonl
+          retention-days: 30
+  merge:
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - name: merge
+        run: |
+          python3 u14_merge.py shards results/u14_${TAG} "$LIST" "$START" "$END" "$DEEPN" | tee -a "$GITHUB_STEP_SUMMARY"
+          gzip -9 -c shards/*.jsonl > results/u14_${TAG}/merged.jsonl.gz
+      - name: commit
+        run: |
+          git config user.name "u14-bot"; git config user.email "u14-bot@users.noreply.github.com"
+          git add results/u14_${TAG}
+          git commit -m "u14 ${TAG} results" || exit 0
+          git pull --rebase origin main && git push origin HEAD:main

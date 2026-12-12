@@ -2,7 +2,7 @@ name: u13 run
 on:
   workflow_dispatch:
 env:
-  LIST: 2x6_holdouts_389503.txt.gz
+  LIST: 2x6_holdouts_383735.txt.gz
   START: "0"
   END: "0"
   SHARDS: "256"

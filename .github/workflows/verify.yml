@@ -1,0 +1,50 @@
+
+name: LFAR Formal Verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v6
+
+      - name: Install Lean
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Check Lean version
+        run: lean --version
+
+      - name: Verify LFAR soundness
+        run: lean LFAR.lean
+
+      - name: Audit proof dependencies
+        run: |
+          cp LFAR.lean Audit.lean
+          cat >> Audit.lean <<'EOF'
+
+          #print axioms LFAR.never_halts
+          #print axioms LFAR.check_sound
+          #print axioms LFAR.verifyCert_sound
+          #print axioms LFAR.neverHalts_of_mirror
+          #print axioms LFAR.holdout17
+          EOF
+
+          set -o pipefail
+          lean Audit.lean | tee audit.log
+
+          if grep -q 'sorryAx' audit.log; then
+            echo "ERROR: Unproved assumption detected"
+            exit 1
+          fi

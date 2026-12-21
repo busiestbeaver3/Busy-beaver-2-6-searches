@@ -3,7 +3,7 @@ name: u14 run
 on:
   workflow_dispatch:
 env:
-  LIST: 2x6_holdouts_383735.txt.gz     # list file in the repo root (.gz allowed)
+  LIST: 2x6_holdouts_300669.txt.gz    # list file in the repo root (.gz allowed)
   START: "0"
   END: "0"                            # exclusive; "0" = end of list
   SHARDS: "256"                        # parallel jobs, 1 to 256

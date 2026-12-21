@@ -121,7 +121,7 @@ static void spush(Stk*s,u64 v,u128 c){if(!c)return;if(v==0&&s->n==0)return;if(s-
  if(s->n==s->cap){s->cap=s->cap?s->cap*2:64;s->a=realloc(s->a,sizeof(Run)*s->cap);}s->a[s->n].v=v;s->a[s->n].c=c;s->n++;}
 static u64 spop(Stk*s){if(!s->n)return 0;Run*r=&s->a[s->n-1];u64 v=r->v;if(--r->c==0)s->n--;return v;}
 static void scopy(Stk*d,Stk*s){free(d->a);d->a=malloc(sizeof(Run)*(s->n+1));d->n=s->n;d->cap=s->n+1;memcpy(d->a,s->a,sizeof(Run)*s->n);}
-typedef struct{u64 nv;u32 cost;int8_t st,dir,nms,known;}MT; /* st: 0 ok,1 halt,2 loop,3 too complex,4 aborted */
+typedef struct{u64 nv;u64 cost;int8_t st,dir,nms,known;}MT; /* st: 0 ok,1 halt,2 loop,3 too complex,4 aborted */
 typedef struct{u64 v;int ms,used;MT m;}HE;
 typedef struct RE{int k,mode,phase,first;HE*h;size_t hmask;HL*hl;Stk L,R;int ms;u64 cur;u128 steps;u64 macro;int ssq;u64 scur;Stk sL,sR;int hasss;}RE;
 static RE*re_new(int k,int mode,int phase){RE*e=calloc(1,sizeof(RE));e->k=k;e->mode=mode;e->phase=phase;e->first=phase>0;e->hmask=(1u<<20)-1;e->h=calloc(e->hmask+1,sizeof(HE));
@@ -139,7 +139,7 @@ static void blk_sim(RE*e,int ms,u64 v,int pos0,MT*m){int k=e->k,q=ms>>1,pos=pos0
   if(s>3000000){m->st=3;return;}}}
 static void hl_trans(RE*e,int ms,u64 v,MT*m){HL*h=e->hl;u32 node=v?(u32)v:h->blank[h->j0];HR r=hl_ev(h,node,ms&1,ms>>1);m->known=1;
  if(r.flag==4){m->st=4;return;}
- u64 nv=(r.node==h->blank[h->j0])?0:r.node;m->nv=nv;m->cost=(u32)r.steps;if(r.steps>0xFFFFFFFFull)m->st=3;
+ u64 nv=(r.node==h->blank[h->j0])?0:r.node;m->nv=nv;m->cost=(u64)r.steps;if(r.steps>(u128)0xFFFFFFFFFFFFFFFFull){m->st=3;return;} /* cost is 64-bit; never let a halt/loop flag hide an unrepresentable count */
  if(r.flag==1){m->st=1;return;}if(r.flag==2){m->st=2;return;}
  m->dir=r.dir;m->nms=r.q*2+(r.dir>0?0:1);}
 static MT*getmt(RE*e,int ms,u64 v){size_t i=sm(v*64+ms)&e->hmask;HE*h=&e->h[i];if(h->used&&h->v==v&&h->ms==ms)return &h->m;

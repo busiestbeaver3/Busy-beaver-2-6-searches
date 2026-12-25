@@ -2,13 +2,13 @@ name: u13 run
 on:
   workflow_dispatch:
 env:
-  LIST: 2x6_holdouts_300387.txt.gz
+  LIST: confirm_19.txt
   START: "0"
   END: "0"
-  SHARDS: "96"
-  SECS: "600"
+  SHARDS: "19"
+  SECS: "18000"
   AUDIT: "0"
-  WORKERS: "0"
+  WORKERS: "1"
   TAG: run${{ github.run_number }}
 permissions:
   contents: read

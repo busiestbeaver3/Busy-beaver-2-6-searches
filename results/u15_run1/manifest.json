@@ -1,0 +1,12 @@
+{
+ "list": "2x6_holdouts_300378.txt.gz",
+ "a": 0,
+ "b": 300378,
+ "runner": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+ "cpus": 4,
+ "src": {
+  "tmx.c": "19582a976f",
+  "u13.c": "d5da6d897e",
+  "u15_sweep.py": "16861ce0ec"
+ }
+}

@@ -1,0 +1,86 @@
+name: u15 run
+# Edit ONLY the env block below, commit, then Actions > u15 run > Run workflow.
+on:
+  workflow_dispatch:
+env:
+  LIST: 2x6_holdouts_300378.txt.gz     # list file in the repo root (.gz allowed)
+  START: "0"
+  END: "0"                             # exclusive; "0" = end of list
+  SHARDS: "20"                         # 20 = the concurrency limit of a free account: one full wave, every job busy for HOURS
+  HOURS: "5.5"                         # time box per job (job limit is 6 h); each job spends it on successive-halving rungs
+  VCAP: "300"                          # max seconds a verifying engine may take per decision
+  DEEPN: "2000"                        # size of deep_list.txt written by the merge step
+  TAG: run${{ github.run_number }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import gzip,json,os
+          lst=os.environ["LIST"]; op=gzip.open if lst.endswith(".gz") else open
+          n=sum(1 for l in op(lst,"rt") if l.strip())
+          a=int(os.environ["START"]); b=int(os.environ["END"]) or n; b=min(b,n)
+          k=max(1,min(int(os.environ["SHARDS"]),256,b-a)); sz=-(-(b-a)//k)
+          sl=[{"a":x,"b":min(x+sz,b)} for x in range(a,b,sz)]
+          print("matrix="+json.dumps({"include":sl}))
+          PY
+  sweep:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: |
+          gcc -O2 -Wno-unused-result -o tmx tmx.c -lm
+          gcc -O2 -march=native -I. -o u13 u13.c -lm
+      - name: known-answer gate
+        run: |
+          set -e
+          ./tmx plain 1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA 20 | grep -q "status=1 steps=47176870"
+          ./tmx hlgc10 1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA 30 | grep -q "status=1 steps=47176870"
+          TMX_CAPBITS=16 TMX_MEMOBITS=15 ./tmx hlgc10 1RB3RA4LB4RA3LA0LB_2LA---1LA5RB4LB2LA 60 | grep -q "status=1 steps=4443490918"
+          ./u13 1RB3RA4LA1LB1RB---_2LA2LB4RB5LB0RA2LB 120 | grep -q "status=1 steps=10708158348"
+          echo "known answers OK (including hashlife with forced garbage collection)"
+      - name: sweep slice
+        run: |
+          mkdir -p out
+          python3 u15_sweep.py "$LIST" ${{ matrix.a }} ${{ matrix.b }} --hours "$HOURS" --workers 0 --vcap "$VCAP" --out out/shard_${{ matrix.a }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.a }}
+          path: out/*.jsonl
+          retention-days: 30
+  merge:
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - name: merge
+        run: |
+          python3 u15_merge.py shards results/u15_${TAG} "$LIST" "$START" "$END" "$DEEPN" | tee -a "$GITHUB_STEP_SUMMARY"
+          gzip -9 -c shards/*.jsonl > results/u15_${TAG}/merged.jsonl.gz
+      - name: commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add results/u15_${TAG}
+          git commit -m "u15 sweep ${TAG} [skip ci]" || exit 0
+          git pull --rebase && git push

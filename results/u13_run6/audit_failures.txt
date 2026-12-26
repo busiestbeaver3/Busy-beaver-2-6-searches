@@ -1,0 +1,1 @@
+HALT-DISAGREE 9 1RB2LA3LB4RB2LB---_1LB1RA2RB0LA5LA4RA {'hlbig': '113092577836630', 'hl10': '113092577836630', 'smart': None, 'mac21': None, 'u13': None, 'phase': None, 'macsel': None}

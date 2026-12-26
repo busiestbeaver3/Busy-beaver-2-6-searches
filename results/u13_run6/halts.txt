@@ -1,0 +1,19 @@
+0 1RB5LB3LA---5LA2RA_2LB0RA4RB0RB4RA2LA steps=412617040743573 k=0 verified=True engines={'hlbig': '412617040743573', 'hl10': '412617040743573', 'macsel': '412617040743573', 'u13': None, 'smart': None, 'mac21': None}
+1 1RB2LA1RB3LA5LA4RB_1LA2LB3RB4RA---1RA steps=12185830488485 k=0 verified=True engines={'u13': '12185830488485', 'hlbig': '12185830488485', 'macsel': None, 'smart': None, 'hl10': None}
+2 1RB5RB4LA4LA1LA2LA_2LB3RB4RB2RB5RA--- steps=764814757892 k=0 verified=True engines={'u13': '764814757892', 'hlbig': '764814757892', 'smart': None, 'macsel': None, 'hl10': None}
+3 1RB5RB4LA4LA1LA2LA_2LB3RB4RB3RB5RA--- steps=764814757892 k=0 verified=True engines={'u13': '764814757892', 'hlbig': '764814757892', 'macsel': None, 'smart': None, 'hl10': None}
+4 1RB3RB---5LA1RA5LB_2LA5RA4LA2RB5RB4LB steps=70368760959229 k=0 verified=True engines={'hlbig': '70368760959229', 'hl10': '70368760959229', 'macsel': '70368760959229', 'u13': None, 'smart': None, 'mac21': None}
+5 1RB3LA5LA4LA1LA---_1LB2LA3RA0RA0RB4LB steps=9597066643166 k=0 verified=True engines={'hlbig': '9597066643166', 'hl10': '9597066643166', 'macsel': '9597066643166', 'u13': None, 'smart': None, 'mac21': None}
+6 1RB3RB1LB---3RA5RB_2LA4LB4RB5LB1RA0LB steps=882247732057 k=0 verified=True engines={'u13': '882247732057', 'hlbig': '882247732057', 'smart': None, 'macsel': None, 'hl10': None}
+7 1RB3LA0LB---5LA0LB_2LB3LA4LB2RB4RA1RB steps=391697568699014 k=0 verified=True engines={'u13': '391697568699014', 'macsel': '391697568699014', 'smart': None, 'hlbig': None}
+8 1RB5RA4LA5RB3LA2LA_2LB3LA4RB2RB5RA--- steps=19348943590460 k=0 verified=True engines={'u13': '19348943590460', 'macsel': '19348943590460', 'smart': None, 'hlbig': None}
+9 1RB2LA3LB4RB2LB---_1LB1RA2RB0LA5LA4RA steps=113092577836630 k=0 verified=False engines={'hlbig': '113092577836630', 'hl10': '113092577836630', 'smart': None, 'mac21': None, 'u13': None, 'phase': None, 'macsel': None}
+10 1RB3LB5LB0RB---2LB_2LA4LA3LB5RA5RA3LA steps=187649984484857 k=0 verified=True engines={'hlbig': '187649984484857', 'hl10': '187649984484857', 'mac21': '187649984484857', 'u13': None, 'macsel': None, 'smart': None}
+11 1RB3LB1LA4LB2RA---_2LA4RB3LB5RA0RB3RA steps=635589196194927 k=0 verified=True engines={'hlbig': '635589196194927', 'hl10': '635589196194927', 'mac21': None, 'macsel': '635589196194927', 'u13': None, 'smart': None}
+12 1RB3LB4LA2RB3RA---_2LA5RA0RA4LB3LA4RA steps=1737348840596 k=0 verified=True engines={'u13': '1737348840596', 'hlbig': '1737348840596', 'macsel': None, 'smart': None, 'hl10': None}
+13 1RB3RA0RA2LB3RB---_1LB2LA3RB4LB5RA1LA steps=35572207819163 k=0 verified=True engines={'u13': '35572207819163', 'macsel': '35572207819163', 'smart': None, 'hlbig': None}
+14 1RB1LA3RA4LA2RA---_2LA3RB3RB5RB5LB4RB steps=1100049032490 k=0 verified=True engines={'hlbig': None, 'hl10': None, 'mac21': '1100049032490', 'u13': '1100049032490', 'macsel': None, 'smart': None}
+15 1RB2LA0LB4LA3LA---_1LA3LA3RB5LA2RB1RA steps=26440969028988 k=0 verified=True engines={'u13': '26440969028988', 'macsel': '26440969028988', 'smart': None, 'hlbig': None}
+16 1RB3RA4LB2LA---1LB_2LA3RB2RB1LA5RB4LA steps=12185823506854 k=0 verified=True engines={'u13': '12185823506854', 'hlbig': '12185823506854', 'macsel': None, 'smart': None, 'hl10': None}
+17 1RB2LB0LA1RA5LB---_2LA0RB3RA4RA1RA3LB steps=1661550347816 k=0 verified=True engines={'hlbig': '1661550347816', 'hl10': '1661550347816', 'u13': '1661550347816', 'smart': None, 'macsel': None, 'mac21': None}
+18 1RB3RA1LA4LA2RA1LB_2LA5RB---4RA3RB2LB steps=32474660227996 k=0 verified=True engines={'hlbig': '32474660227996', 'hl10': '32474660227996', 'u13': '32474660227996', 'macsel': None, 'mac21': None, 'smart': None}

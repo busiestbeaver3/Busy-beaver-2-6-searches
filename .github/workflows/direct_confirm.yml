@@ -1,0 +1,82 @@
+name: direct confirm
+on:
+  workflow_dispatch:
+env:
+  CODE: 1RB2LA3LB4RB2LB---_1LB1RA2RB0LA5LA4RA
+  LOG2DELTA: "40"
+  TAG: direct${{ github.run_number }}
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build producer (hashlife snapshots at exact step counts)
+        run: gcc -O2 -Wno-unused-result -o snap snap.c -lm
+      - name: Produce snapshots
+        run: ./snap "$CODE" "$LOG2DELTA" > snaps.txt && head -3 snaps.txt | cut -c1-120 && wc -l snaps.txt
+      - id: m
+        run: python3 dconfirm.py plan snaps.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snaps
+          path: snaps.txt
+  verify:
+    needs: produce
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.produce.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: snaps
+      - name: Build direct simulator (generated for this machine, independent of u13 and tmx)
+        run: |
+          python3 gen_dsim.py "$CODE" dsim.c
+          gcc -O3 -march=native -o dsim dsim.c
+      - name: Verify this shard
+        run: python3 dconfirm.py run snaps.txt ${{ matrix.shard }} ${{ matrix.nsh }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.shard }}
+          path: out/
+  merge:
+    needs: verify
+    if: ${{ always() && needs.produce.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: commit-results
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: snaps
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: res-*
+          merge-multiple: true
+          path: res
+      - name: Check the whole chain
+        run: |
+          python3 dconfirm.py merge snaps.txt res "results/direct_$TAG" "$CODE" || echo "CHAIN NOT VERIFIED"
+          cat "results/direct_$TAG/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        if: always()
+        run: |
+          cp snaps.txt "results/direct_$TAG/" ; cp -r res "results/direct_$TAG/res"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add "results/direct_$TAG"
+          git commit -m "direct confirm $TAG [skip ci]" || exit 0
+          git pull --rebase && git push

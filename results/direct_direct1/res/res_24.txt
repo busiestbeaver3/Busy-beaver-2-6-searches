@@ -1,0 +1,4 @@
+SEG 24 OK steps=1099511627776 rate=8.43e+08/s
+SEG 50 OK steps=1099511627776 rate=8.72e+08/s
+SEG 76 OK steps=1099511627776 rate=8.45e+08/s
+FINAL 102 halt_after=942391803478 rate=8.32e+08/s

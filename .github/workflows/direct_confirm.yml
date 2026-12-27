@@ -2,9 +2,11 @@ name: direct confirm
 on:
   workflow_dispatch:
 env:
-  CODE: 1RB2LA3LB4RB2LB---_1LB1RA2RB0LA5LA4RA
+  CODE: 1RB0RA3RB2LB0LA---_2LA5RB3RA4LA3RA3LA
   LOG2DELTA: "40"
-  TAG: direct${{ github.run_number }}
+  PER: "48"
+  BSEG_CAP: "40"
+  BSEG_K: "21"
 permissions:
   contents: read
 jobs:

@@ -3,7 +3,7 @@ name: u15 run
 on:
   workflow_dispatch:
 env:
-  LIST: 2x6_holdouts_299529.txt.gz     # list file in the repo root (.gz allowed)
+  LIST: 2x6_holdouts_299517.txt.gz     # list file in the repo root (.gz allowed)
   START: "0"
   END: "0"                             # exclusive; "0" = end of list
   SHARDS: "20"                         # 20 = the concurrency limit of a free account: one full wave, every job busy for HOURS

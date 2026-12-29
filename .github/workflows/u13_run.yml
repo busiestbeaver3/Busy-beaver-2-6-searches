@@ -2,10 +2,10 @@ name: u13 run
 on:
   workflow_dispatch:
 env:
-  LIST: 2x6_holdouts_299516.txt.gz
+  LIST: confirm_57.txt
   START: "0"
   END: "0"
-  SHARDS: "13"
+  SHARDS: "57"
   SECS: "18000"
   AUDIT: "0"
   WORKERS: "1"

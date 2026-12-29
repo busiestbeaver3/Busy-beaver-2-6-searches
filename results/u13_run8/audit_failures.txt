@@ -1,0 +1,4 @@
+HALT-DISAGREE 15 1RB2RA3RA4RB0LB---_2LB3RB4RB5RB2LA3RB {'hlbig': '1673773454095094', 'hl10': '1673773454095094', 'smart': None, 'mac21': None, 'u13': None, 'macsel': None, 'phase': None}
+HALT-DISAGREE 20 1RB2LA0RB4RB4LA2LA_2LB3LA5RA4RA1LA--- {'hlbig': '286980979965316', 'hl10': None, 'smart': None, 'mac21': None, 'u13': None, 'macsel': None, 'phase': None}
+HALT-DISAGREE 42 1RB2RA5RA4RB0LB4RB_2LB3RB4RB---2LA5RB {'hlbig': '1673773454095086', 'hl10': '1673773454095086', 'smart': None, 'mac21': None, 'u13': None, 'macsel': None, 'phase': None}
+HALT-DISAGREE 48 1RB3RB---4RA1LA5RB_2LA3LA4LB4RB5LA1LB {'hlbig': '2179161110931640', 'hl10': None, 'mac21': None, 'smart': None, 'u13': None, 'macsel': None, 'phase': None}
